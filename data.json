@@ -2,6 +2,7 @@
   "nuki": {
     "authorizationId": "",
     "appId": "",
-    "sharedKeyHex": ""
+    "sharedKeyHex": "",
+    "simulatorMode": "1"
   }
 }

@@ -7,10 +7,19 @@
   "usage": "workout",
   "modificationTime": 1781973000,
   "template": [{ "name": "t.html" }],
-  "out": [{ "name": "con" }, { "name": "status" }, { "name": "action" }, { "name": "error" }, { "name": "event" }],
+  "out": [
+    { "name": "con" },
+    { "name": "status" },
+    { "name": "phase" },
+    { "name": "nukiState" },
+    { "name": "action" },
+    { "name": "error" },
+    { "name": "event" }
+  ],
   "settings": [
     { "shownName": "Nuki authorization ID", "path": "nuki.authorizationId", "type": "string", "maxLength": 10 },
     { "shownName": "Nuki app ID", "path": "nuki.appId", "type": "string", "maxLength": 10 },
-    { "shownName": "Nuki shared key hex", "path": "nuki.sharedKeyHex", "type": "string", "maxLength": 64 }
+    { "shownName": "Nuki shared key hex", "path": "nuki.sharedKeyHex", "type": "string", "maxLength": 64 },
+    { "shownName": "Simulator mode", "path": "nuki.simulatorMode", "type": "string", "maxLength": 1 }
   ]
 }

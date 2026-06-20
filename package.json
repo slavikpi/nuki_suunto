@@ -4,7 +4,12 @@
   "private": true,
   "description": "SuuntoPlus BLE app scaffold for Nuki Smart Lock control",
   "scripts": {
-    "test": "node tests/protocol.test.js",
-    "check": "npm test"
+    "test": "node tests/protocol.test.js && node tests/main-simulator.test.js && node tests/ui-template.test.js",
+    "check": "npm test",
+    "test:real": "NUKI_REAL_E2E=1 python3 tests/nuki_real_e2e.py",
+    "test:real:cycle": "NUKI_REAL_E2E=1 NUKI_REAL_E2E_UNLOCK=1 python3 tests/nuki_real_e2e.py",
+    "nuki:state": "python3 scripts/nuki_mac.py state",
+    "nuki:lock": "python3 scripts/nuki_mac.py lock --execute",
+    "nuki:unlock": "python3 scripts/nuki_mac.py unlock --execute"
   }
 }

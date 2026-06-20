@@ -9,19 +9,24 @@
       <div class="sp-t-s p-hc" style="top:calc(58% - 50%e);">Nuki Lock</div>
     </div>
 
-    <div class="sp-t-s p-hc" style="top:calc(34% - 50%e);">UP unlock</div>
-    <div class="sp-t-s p-hc" style="top:calc(43% - 50%e);">DOWN lock</div>
+    <div class="sp-t-s" style="top:calc(31% - 50%e);left:calc(78% - 50%e);">Unlock</div>
+    <div class="sp-t-s" style="top:calc(84% - 50%e);left:calc(78% - 50%e);">Lock</div>
 
-    <div class="sp-t-s p-hc" style="top:calc(58% - 50%e);">Status</div>
-    <div class="sp-d-s f-num p-hc" style="top:calc(66% - 50%e);">
+    <div class="sp-t-s p-hc" style="top:calc(48% - 50%e);">Lock status</div>
+    <div class="sp-d-xs p-hc" style="top:calc(56% - 50%e);">
       <eval
         input="Zapp/{zapp_index}/Output/status"
-        outputFormat="Count_Threedigits"
+        outputFormat="script x => (x == 1 ? 'CLOSED' : x == 2 || x == 7 ? 'OPENING' : x == 4 ? 'CLOSING' : x == 3 || x == 5 || x == 6 ? 'OPEN' : 'UNKNOWN')"
         default="--" />
     </div>
 
-    <div class="sp-t-s p-hc" style="top:calc(76% - 50%e);">Error</div>
-    <div class="sp-d-xs f-num p-hc" style="top:calc(84% - 50%e);">
+    <div class="sp-t-s p-hc" style="top:calc(66% - 50%e);">Phase / Error</div>
+    <div class="sp-d-xs f-num p-hc" style="top:calc(74% - 50%e);">
+      <eval
+        input="Zapp/{zapp_index}/Output/phase"
+        outputFormat="Count_Threedigits"
+        default="0" />
+      /
       <eval
         input="Zapp/{zapp_index}/Output/error"
         outputFormat="Count_Threedigits"

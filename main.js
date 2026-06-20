@@ -42,7 +42,9 @@ var connection,
   pendingChunks,
   pendingChunkIndex,
   pendingAction,
-  statusCode,
+  phaseCode,
+  lockStatusCode,
+  nukiStateCode,
   actionCode,
   errorCode,
   eventCode,
@@ -53,10 +55,18 @@ function loadExt(ix) {
 }
 
 function setStatus(status, action, error, event) {
-  statusCode = status;
+  phaseCode = status;
   actionCode = action;
   errorCode = error;
   eventCode = event;
+}
+
+function setLockStatus(stateInfo) {
+  if (!stateInfo) {
+    return;
+  }
+  nukiStateCode = stateInfo.nukiState;
+  lockStatusCode = stateInfo.lockState;
 }
 
 function readCredentials() {
@@ -65,11 +75,13 @@ function readCredentials() {
     stored = {
       authorizationId: '',
       appId: '',
-      sharedKeyHex: ''
+      sharedKeyHex: '',
+      simulatorMode: 1
     };
   }
   stored.authorizationId = parseInt(stored.authorizationId, 10) || 0;
   stored.appId = parseInt(stored.appId, 10) || 0;
+  stored.simulatorMode = parseInt(stored.simulatorMode, 10) ? 1 : 0;
   return stored;
 }
 
@@ -94,6 +106,13 @@ function requestAction(action) {
 
 function buildEncryptedLockAction(action) {
   credentials = readCredentials();
+  if (credentials && credentials.simulatorMode) {
+    nukiStateCode = 2;
+    lockStatusCode = action == protocol.ACTION_LOCK ? 1 : 3;
+    setStatus(STATUS_COMPLETE, action, 0, eventCode);
+    return undefined;
+  }
+
   if (!credentials || !credentials.authorizationId || !credentials.appId || !credentials.sharedKeyHex) {
     setStatus(STATUS_BLOCKED, action, ERROR_MISSING_CREDENTIALS, eventCode);
     return undefined;
@@ -125,9 +144,24 @@ function writeNextChunk() {
   state = STATE_WAIT;
 }
 
+function parseStateNotification(data) {
+  var frame = protocol.parseUnencryptedCommand(data);
+  if (frame && frame.commandId == protocol.CMD_KEYTURNER_STATES) {
+    return protocol.parseKeyturnerStates(frame.payload);
+  }
+
+  if (data && data.length == 2) {
+    return protocol.parseKeyturnerStates(data);
+  }
+
+  return undefined;
+}
+
 function flushOutputs(output) {
-  output.con = statusCode > 1 ? 1 : 0;
-  output.status = statusCode;
+  output.con = phaseCode > STATUS_DISCONNECTED ? 1 : 0;
+  output.status = lockStatusCode;
+  output.phase = phaseCode;
+  output.nukiState = nukiStateCode;
   output.action = actionCode;
   output.error = errorCode;
   output.event = eventCode;
@@ -155,6 +189,7 @@ var bleEventHandler = function(characteristicId, eventId, data) {
 
     case EVENT_NOTIFICATION:
     case EVENT_INDICATION:
+      setLockStatus(parseStateNotification(data));
       setStatus(STATUS_READY, actionCode, 0, eventId);
       break;
 
@@ -218,6 +253,8 @@ function onLoad(input, output) {
   pendingChunks = undefined;
   pendingChunkIndex = 0;
   pendingAction = 0;
+  lockStatusCode = 0;
+  nukiStateCode = 0;
   setStatus(0, 0, 0, 0);
   state = STATE_CONNECT;
   flushOutputs(output);

@@ -13,6 +13,13 @@ assert.deepStrictEqual(
   [0x01, 0x00, 0x04, 0x00, 0xb0, 0x3e]
 );
 
+const keyturnerFrame = protocol.unencryptedCommand(protocol.CMD_KEYTURNER_STATES, [0x02, 0x03]);
+assert.deepStrictEqual(protocol.parseUnencryptedCommand(keyturnerFrame), {
+  commandId: protocol.CMD_KEYTURNER_STATES,
+  payload: [0x02, 0x03]
+});
+assert.strictEqual(protocol.parseUnencryptedCommand([0x0c, 0x00, 0x02, 0x03, 0x00, 0x00]), undefined);
+
 assert.deepStrictEqual(protocol.chunk20([]), []);
 assert.deepStrictEqual(protocol.chunk20([1, 2, 3]), [[1, 2, 3]]);
 assert.deepStrictEqual(
@@ -35,10 +42,10 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x01]), {
   nukiState: 2,
   lockState: 1,
-  appStatus: 7
+  appStatus: 1
 });
-assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x02]).appStatus, 10);
-assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x03]).appStatus, 8);
-assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x04]).appStatus, 9);
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x02]).appStatus, 2);
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x03]).appStatus, 3);
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x04]).appStatus, 4);
 
 console.log('protocol tests ok');
