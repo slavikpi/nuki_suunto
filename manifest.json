@@ -1,0 +1,37 @@
+{
+  "name": "Nuki Lock",
+  "version": "0.1",
+  "author": "Orit Pinchuk",
+  "description": "Control a Nuki Smart Lock over Bluetooth LE",
+  "type": "device",
+  "usage": "workout",
+  "modificationTime": 1781973000,
+  "template": [{ "name": "t.html" }],
+  "out": [
+    { "name": "con" },
+    { "name": "status" },
+    { "name": "action" },
+    { "name": "error" },
+    { "name": "event" }
+  ],
+  "settings": [
+    {
+      "shownName": "Nuki authorization ID",
+      "path": "nuki.authorizationId",
+      "type": "string",
+      "maxLength": 10
+    },
+    {
+      "shownName": "Nuki app ID",
+      "path": "nuki.appId",
+      "type": "string",
+      "maxLength": 10
+    },
+    {
+      "shownName": "Nuki shared key hex",
+      "path": "nuki.sharedKeyHex",
+      "type": "string",
+      "maxLength": 64
+    }
+  ]
+}

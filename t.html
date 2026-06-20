@@ -1,0 +1,31 @@
+<uiView>
+  <div id="suuntoplus">
+    <userInput>
+      <pushButton name="up" onClick="$.put('/Zapp/{zapp_index}/Event', 1, null, 'int32');" />
+      <pushButton name="down" onClick="$.put('/Zapp/{zapp_index}/Event', 2, null, 'int32');" />
+    </userInput>
+
+    <div class="cm-fg" style="width:100%;height:24%;">
+      <div class="sp-t-s p-hc" style="top:calc(58% - 50%e);">Nuki Lock</div>
+    </div>
+
+    <div class="sp-t-s p-hc" style="top:calc(34% - 50%e);">UP unlock</div>
+    <div class="sp-t-s p-hc" style="top:calc(43% - 50%e);">DOWN lock</div>
+
+    <div class="sp-t-s p-hc" style="top:calc(58% - 50%e);">Status</div>
+    <div class="sp-d-s f-num p-hc" style="top:calc(66% - 50%e);">
+      <eval
+        input="Zapp/{zapp_index}/Output/status"
+        outputFormat="Count_Threedigits"
+        default="--" />
+    </div>
+
+    <div class="sp-t-s p-hc" style="top:calc(76% - 50%e);">Error</div>
+    <div class="sp-d-xs f-num p-hc" style="top:calc(84% - 50%e);">
+      <eval
+        input="Zapp/{zapp_index}/Output/error"
+        outputFormat="Count_Threedigits"
+        default="0" />
+    </div>
+  </div>
+</uiView>

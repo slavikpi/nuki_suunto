@@ -1,0 +1,10 @@
+{
+  "name": "nuki-suunto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SuuntoPlus BLE app scaffold for Nuki Smart Lock control",
+  "scripts": {
+    "test": "node tests/protocol.test.js",
+    "check": "npm test"
+  }
+}
