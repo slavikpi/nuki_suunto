@@ -40,10 +40,41 @@ function() {
   var lockActionPlainPayload = function(action, appId, challenge) {
     var payload = [action & 0xff];
     le32(payload, appId || 0);
+    payload.push(0);
     for (var i = 0; challenge && i < challenge.length; i++) {
       payload.push(challenge[i] & 0xff);
     }
     return payload;
+  };
+
+  var parseKeyturnerStates = function(payload) {
+    if (!payload || payload.length < 2) {
+      return {
+        nukiState: 0,
+        lockState: 0,
+        appStatus: 0
+      };
+    }
+
+    var lockState = payload[1] & 0xff;
+    var appStatus = 0;
+    if (lockState == 1) {
+      appStatus = 7;
+    } else if (lockState == 2) {
+      appStatus = 10;
+    } else if (lockState == 3) {
+      appStatus = 8;
+    } else if (lockState == 4) {
+      appStatus = 9;
+    } else {
+      appStatus = 3;
+    }
+
+    return {
+      nukiState: payload[0] & 0xff,
+      lockState: lockState,
+      appStatus: appStatus
+    };
   };
 
   return {
@@ -51,6 +82,7 @@ function() {
     chunk20: chunk20,
     unencryptedCommand: unencryptedCommand,
     lockActionPlainPayload: lockActionPlainPayload,
+    parseKeyturnerStates: parseKeyturnerStates,
     ACTION_UNLOCK: 1,
     ACTION_LOCK: 2,
     CMD_REQUEST_DATA: 0x0001,

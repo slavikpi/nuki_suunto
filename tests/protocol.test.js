@@ -23,4 +23,22 @@ assert.deepStrictEqual(
   ]
 );
 
+assert.deepStrictEqual(
+  protocol.lockActionPlainPayload(
+    protocol.ACTION_UNLOCK,
+    0x01020304,
+    [0xaa, 0xbb]
+  ),
+  [0x01, 0x04, 0x03, 0x02, 0x01, 0x00, 0xaa, 0xbb]
+);
+
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x01]), {
+  nukiState: 2,
+  lockState: 1,
+  appStatus: 7
+});
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x02]).appStatus, 10);
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x03]).appStatus, 8);
+assert.deepStrictEqual(protocol.parseKeyturnerStates([0x02, 0x04]).appStatus, 9);
+
 console.log('protocol tests ok');

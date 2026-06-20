@@ -19,13 +19,41 @@ Lock 4 directly from a Suunto watch.
   compatible with all SuuntoPlus display font sets.
 - Nuki CRC-CCITT framing helpers and 20-byte BLE write chunking are started in
   `ext3.js`.
+- Mac-side pairing and actuation have been proven against the physical Nuki 4:
+  `state`, `unlock --execute`, and `lock --execute` complete successfully.
+
+## App status codes
+
+The Suunto UI shows numeric status and error values.
+
+Status:
+
+- `0`: disconnected / connecting
+- `1`: connected
+- `2`: configuring BLE characteristic
+- `3`: ready
+- `4`: action requested
+- `5`: sending BLE chunks
+- `6`: blocked or error
+- `7`: locked
+- `8`: unlocked
+- `9`: locking
+- `10`: unlocking
+- `11`: command complete
+
+Errors:
+
+- `1`: missing Nuki credentials in app settings
+- `2`: watch-side NaCl encryption is not implemented yet
+- `3`: disconnected
+- `4`: action requested before BLE was ready
 
 ## Important limitation
 
 The app does not yet send a real Nuki actuator command. Nuki `LockAction(0x000D)`
 requires the lock challenge flow plus NaCl `crypto_secretbox_xsalsa20poly1305`
 encryption using stored authorization credentials. The v0 code blocks at that
-point instead of sending an invalid command.
+point with `status=6,error=2` instead of sending an invalid command.
 
 Next implementation step: add the Nuki pairing/encryption module or a compact
 watch-compatible NaCl implementation, then replace `buildEncryptedLockAction()`
@@ -48,6 +76,7 @@ python3 scripts/nuki_mac.py services
 python3 scripts/nuki_mac.py pair
 python3 scripts/nuki_mac.py state
 python3 scripts/nuki_mac.py lock --execute
+python3 scripts/nuki_mac.py unlock --execute
 ```
 
 Pairing credentials are saved under `secrets/`, which is gitignored.

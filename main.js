@@ -5,6 +5,24 @@ var STATE_CONNECT = 0,
   STATE_SEND_NEXT_CHUNK = 4,
   STATE_WAIT = 99;
 
+var STATUS_DISCONNECTED = 0,
+  STATUS_CONNECTED = 1,
+  STATUS_CONFIGURING = 2,
+  STATUS_READY = 3,
+  STATUS_ACTION_REQUESTED = 4,
+  STATUS_SENDING = 5,
+  STATUS_BLOCKED = 6,
+  STATUS_LOCKED = 7,
+  STATUS_UNLOCKED = 8,
+  STATUS_LOCKING = 9,
+  STATUS_UNLOCKING = 10,
+  STATUS_COMPLETE = 11;
+
+var ERROR_MISSING_CREDENTIALS = 1,
+  ERROR_CRYPTO_NOT_IMPLEMENTED = 2,
+  ERROR_DISCONNECTED = 3,
+  ERROR_NOT_READY = 4;
+
 var EVENT_CONNECTED = 100,
   EVENT_DISCONNECTED = 101,
   EVENT_WRITE_DONE = 104,
@@ -56,25 +74,34 @@ function readCredentials() {
 }
 
 function requestUnlock() {
-  pendingAction = protocol.ACTION_UNLOCK;
-  setStatus(4, 1, 0, 0);
+  requestAction(protocol.ACTION_UNLOCK);
 }
 
 function requestLock() {
-  pendingAction = protocol.ACTION_LOCK;
-  setStatus(4, 2, 0, 0);
+  requestAction(protocol.ACTION_LOCK);
+}
+
+function requestAction(action) {
+  actionCode = action;
+  if (state != STATE_READY) {
+    pendingAction = 0;
+    setStatus(STATUS_BLOCKED, action, ERROR_NOT_READY, eventCode);
+    return;
+  }
+  pendingAction = action;
+  setStatus(STATUS_ACTION_REQUESTED, action, 0, eventCode);
 }
 
 function buildEncryptedLockAction(action) {
   credentials = readCredentials();
   if (!credentials || !credentials.authorizationId || !credentials.appId || !credentials.sharedKeyHex) {
-    setStatus(6, action, 1, 0);
+    setStatus(STATUS_BLOCKED, action, ERROR_MISSING_CREDENTIALS, eventCode);
     return undefined;
   }
 
   // Nuki LockAction requires a challenge and XSalsa20-Poly1305 encryption.
   // This guard keeps v0 from sending an invalid actuator command.
-  setStatus(6, action, 2, 0);
+  setStatus(STATUS_BLOCKED, action, ERROR_CRYPTO_NOT_IMPLEMENTED, eventCode);
   return undefined;
 }
 
@@ -88,10 +115,11 @@ function writeNextChunk() {
   if (!pendingChunks || pendingChunkIndex >= pendingChunks.length) {
     pendingChunks = undefined;
     pendingChunkIndex = 0;
-    setStatus(3, actionCode, 0, 0);
+    setStatus(STATUS_COMPLETE, actionCode, 0, eventCode);
     state = STATE_READY;
     return;
   }
+  setStatus(STATUS_SENDING, actionCode, 0, eventCode);
   appConn.writeChar(connection, 1, pendingChunks[pendingChunkIndex]);
   pendingChunkIndex++;
   state = STATE_WAIT;
@@ -110,23 +138,24 @@ var bleEventHandler = function(characteristicId, eventId, data) {
 
   switch (eventId) {
     case EVENT_CONNECTED:
-      setStatus(1, actionCode, 0, eventId);
+      setStatus(STATUS_CONNECTED, actionCode, 0, eventId);
       state = registered ? STATE_ENABLE_INDICATIONS : STATE_REGISTER_USER_IO;
       break;
 
     case EVENT_UUID_REGISTERED:
       registered = 1;
+      setStatus(STATUS_CONFIGURING, actionCode, 0, eventId);
       state = STATE_ENABLE_INDICATIONS;
       break;
 
     case EVENT_CONFIG_DONE:
-      setStatus(3, actionCode, 0, eventId);
+      setStatus(STATUS_READY, actionCode, 0, eventId);
       state = STATE_READY;
       break;
 
     case EVENT_NOTIFICATION:
     case EVENT_INDICATION:
-      setStatus(3, actionCode, 0, eventId);
+      setStatus(STATUS_READY, actionCode, 0, eventId);
       break;
 
     case EVENT_WRITE_DONE:
@@ -134,7 +163,7 @@ var bleEventHandler = function(characteristicId, eventId, data) {
       break;
 
     case EVENT_DISCONNECTED:
-      setStatus(0, actionCode, 3, eventId);
+      setStatus(STATUS_DISCONNECTED, actionCode, ERROR_DISCONNECTED, eventId);
       state = STATE_WAIT;
       break;
 
@@ -142,7 +171,7 @@ var bleEventHandler = function(characteristicId, eventId, data) {
     case EVENT_UUID_FAILED:
     case EVENT_CONFIG_FAILED:
     case EVENT_WRITE_FAILED:
-      setStatus(6, actionCode, eventId, eventId);
+      setStatus(STATUS_BLOCKED, actionCode, eventId, eventId);
       state = STATE_READY;
       break;
   }
@@ -160,7 +189,7 @@ function evaluate(input, output) {
   switch (state) {
     case STATE_CONNECT:
       connection = loadExt(1)(bleEventHandler);
-      setStatus(0, 0, 0, 0);
+      setStatus(STATUS_DISCONNECTED, 0, 0, 0);
       state = STATE_WAIT;
       break;
 

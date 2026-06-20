@@ -89,7 +89,14 @@ def decrypt_command(shared_key: bytes, frame: bytes) -> tuple[int, bytes]:
     length = int.from_bytes(frame[28:30], "little")
     encrypted = nonce + frame[30 : 30 + length]
     plain = SecretBox(shared_key).decrypt(encrypted)
-    return strip_crc(plain[4:])
+    expected = crc16(plain[:-2])
+    actual = plain[-2:]
+    if actual != expected:
+        command_bytes = plain[4:6] if len(plain) >= 6 else b""
+        raise ValueError(
+            f"bad CRC for {command_bytes.hex()}: expected {expected.hex()}, got {actual.hex()}"
+        )
+    return int.from_bytes(plain[4:6], "little"), plain[6:-2]
 
 
 class FrameCollector:
