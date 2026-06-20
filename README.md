@@ -7,9 +7,12 @@ Lock 4 directly from a Suunto watch.
 
 - The app follows the SuuntoPlus Editor project shape: `manifest.json`,
   `main.js`, `ext*.js`, `t.html`, and `data.json`.
-- BLE discovery targets real Nuki advertisements by complete local name prefix
-  `Nuki` and the Apple iBeacon manufacturer payload that contains the Nuki
-  Keyturner UUID `a92ee200-5501-11e4-916c-0800200c9a66`.
+- BLE discovery targets real Nuki advertisements by the Apple iBeacon
+  manufacturer payload containing the Nuki Keyturner UUID
+  `a92ee200-5501-11e4-916c-0800200c9a66` (an earlier exact-name filter on
+  `Nuki` was removed -- real locks advertise a longer name like
+  `Nuki_44793FEC`, not the bare string `Nuki`, so an exact/complete-name
+  match never matched on real hardware).
 - The app registers the encrypted user-specific data I/O characteristic
   `a92ee202-5501-11e4-916c-0800200c9a66`.
 - Watch buttons are wired through the SuuntoPlus `onEvent` pattern:

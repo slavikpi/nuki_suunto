@@ -70,9 +70,16 @@ which calls the host-provided `evalFile(...)` — each file is a single
 function literal (no top-level statements) because the runtime evals and
 immediately invokes it:
 
-- `ext1.js` — opens the BLE connection (`appConn.connect`), matching Nuki's
-  advertised local name prefix and Apple iBeacon manufacturer payload
-  containing the Nuki Keyturner service UUID.
+- `ext1.js` — opens the BLE connection (`appConn.connect`), matching on the
+  Apple iBeacon manufacturer payload containing the Nuki Keyturner service
+  UUID. `appConn.connect`'s `searchParam` format is documented in the
+  SuuntoPlus reference doc: first byte selects which advertised field to
+  match (`255` = manufacturer data, `9` = complete local name, `8` = short
+  local name, etc.). An earlier version also filtered on complete local name
+  `"Nuki"`, but real locks advertise a longer name (e.g. `Nuki_44793FEC`), so
+  that filter could never match on real hardware — confirmed and fixed by
+  scanning a physical lock with `scripts/nuki_mac.py scan` and comparing its
+  actual advertised name/manufacturer-data bytes against the filter.
 - `ext2.js` — registers the encrypted user I/O characteristic (`a92ee202-...`,
   service `a92ee200-...`) via `appConn.regUuid` as app-chosen characteristic
   id `1`.
