@@ -2,7 +2,7 @@
   <div id="suuntoplus">
     <userInput>
       <pushButton name="up" onClick="$.put('/Zapp/{zapp_index}/Event', 1, null, 'int32');" />
-      <pushButton name="down" onClick="$.put('/Zapp/{zapp_index}/Event', 2, null, 'int32');" />
+      <pushButton name="down" longType="lock" onClick="$.put('/Zapp/{zapp_index}/Event', 2, null, 'int32');" onLongPressStart="$.put('/Zapp/{zapp_index}/Event', 3, null, 'int32');" />
     </userInput>
 
     <div class="cm-fg" style="width:100%;height:24%;">
@@ -31,6 +31,13 @@
         input="Zapp/{zapp_index}/Output/error"
         outputFormat="Count_Threedigits"
         default="0" />
+    </div>
+
+    <div class="sp-t-s p-hc" style="top:calc(90% - 50%e);">
+      <eval
+        input="Zapp/{zapp_index}/Output/phase"
+        outputFormat="script x => (x == 12 ? 'PAIRING...' : '')"
+        default="" />
     </div>
   </div>
 </uiView>

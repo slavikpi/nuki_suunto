@@ -69,6 +69,62 @@ function() {
     return payload;
   };
 
+  var PAIRING_FRAME_LENGTHS = {
+    0x0003: 36, // CMD_PUBLIC_KEY
+    0x0004: 36, // CMD_CHALLENGE
+    0x0007: 88, // CMD_AUTH_ID
+    0x000e: 5,  // CMD_STATUS
+    0x0012: 7   // error report
+  };
+
+  var appendBytes = function(buffer, data) {
+    var out = buffer.slice();
+    for (var i = 0; data && i < data.length; i++) {
+      out.push(data[i] & 0xff);
+    }
+    return out;
+  };
+
+  // Mirrors scripts/nuki_mac.py's FrameCollector._pop_unencrypted: pairing
+  // frames are unencrypted and have a fixed length per command id, but
+  // arrive over BLE in <=20-byte fragments that must be reassembled first.
+  var popPairingFrame = function(buffer) {
+    if (!buffer || buffer.length < 2) {
+      return undefined;
+    }
+    var commandId = buffer[0] | (buffer[1] << 8);
+    var expected = PAIRING_FRAME_LENGTHS[commandId];
+    if (expected === undefined) {
+      return undefined;
+    }
+    if (buffer.length < expected) {
+      return undefined;
+    }
+    return {
+      frame: buffer.slice(0, expected),
+      rest: buffer.slice(expected)
+    };
+  };
+
+  // Mirrors scripts/nuki_mac.py's FrameCollector.feed_user: encrypted
+  // user-IO frames are variable length (24-byte nonce + 4-byte auth_id +
+  // 2-byte LE ciphertext length + ciphertext), also arriving in
+  // <=20-byte fragments that must be reassembled before decryption.
+  var popEncryptedFrame = function(buffer) {
+    if (!buffer || buffer.length < 30) {
+      return undefined;
+    }
+    var length = buffer[28] | (buffer[29] << 8);
+    var total = 30 + length;
+    if (buffer.length < total) {
+      return undefined;
+    }
+    return {
+      frame: buffer.slice(0, total),
+      rest: buffer.slice(total)
+    };
+  };
+
   var parseKeyturnerStates = function(payload) {
     if (!payload || payload.length < 2) {
       return {
@@ -93,12 +149,20 @@ function() {
     parseUnencryptedCommand: parseUnencryptedCommand,
     lockActionPlainPayload: lockActionPlainPayload,
     parseKeyturnerStates: parseKeyturnerStates,
+    appendBytes: appendBytes,
+    popPairingFrame: popPairingFrame,
+    popEncryptedFrame: popEncryptedFrame,
     ACTION_UNLOCK: 1,
     ACTION_LOCK: 2,
     CMD_REQUEST_DATA: 0x0001,
+    CMD_PUBLIC_KEY: 0x0003,
     CMD_CHALLENGE: 0x0004,
+    CMD_AUTH_AUTHENTICATOR: 0x0005,
+    CMD_AUTH_DATA: 0x0006,
+    CMD_AUTH_ID: 0x0007,
     CMD_KEYTURNER_STATES: 0x000c,
     CMD_LOCK_ACTION: 0x000d,
-    CMD_STATUS: 0x000e
+    CMD_STATUS: 0x000e,
+    CMD_AUTH_ID_CONFIRM: 0x001e
   };
 }

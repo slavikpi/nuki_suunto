@@ -6,7 +6,9 @@ const vm = require('vm');
 const files = {
   1: fs.readFileSync(path.join(__dirname, '..', 'ext1.js'), 'utf8'),
   2: fs.readFileSync(path.join(__dirname, '..', 'ext2.js'), 'utf8'),
-  3: fs.readFileSync(path.join(__dirname, '..', 'ext3.js'), 'utf8')
+  3: fs.readFileSync(path.join(__dirname, '..', 'ext3.js'), 'utf8'),
+  4: fs.readFileSync(path.join(__dirname, '..', 'ext4.js'), 'utf8'),
+  5: fs.readFileSync(path.join(__dirname, '..', 'ext5.js'), 'utf8')
 };
 
 const context = {
