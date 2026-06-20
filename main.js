@@ -254,6 +254,10 @@ var startLockAction = function(action) {
     return;
   }
 
+  if (!crypto) {
+    crypto = loadExt(4)();
+  }
+
   actionStep = ACTION_AWAIT_CHALLENGE;
   inFlightTicks = 0;
   var requestBytes = crypto.encryptedCommand(
@@ -320,6 +324,9 @@ var handleUserIoNotification = function(data) {
     if (!credentials || !credentials.sharedKeyHex) {
       continue;
     }
+    if (!crypto) {
+      crypto = loadExt(4)();
+    }
     var decoded = crypto.decryptCommand(hexToBytes(credentials.sharedKeyHex), popped.frame);
     if (decoded) {
       inFlightTicks = 0;
@@ -337,6 +344,10 @@ var sendPairingRequestPublicKey = function() {
 };
 
 var startPairing = function() {
+  if (!crypto) {
+    crypto = loadExt(4)();
+  }
+
   pairingBuffer = [];
   pairingPrivateKey = crypto.randomBytes(32);
   pairingPublicKey = crypto.scalarmultBase(pairingPrivateKey);
@@ -595,7 +606,6 @@ function evaluate(input, output) {
 
 function onLoad(input, output) {
   protocol = loadExt(3)();
-  crypto = loadExt(4)();
   connection = undefined;
   registered = 0;
   pairingRegistered = 0;
